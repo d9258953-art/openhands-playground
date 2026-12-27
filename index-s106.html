@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102336"><title>造物纪 · 星火长歌 S10.6｜山海同盟</title><style>:root{color-scheme:dark;--ink:#102538;--gold:#f7d692;--muted:#afc6cf;--line:#ccdbdf27;--aqua:#7de1cd;--pad:14px;--top:max(var(--pad),env(safe-area-inset-top));--bot:max(var(--pad),env(safe-area-inset-bottom));font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#17517a;color:#fff1cf;font-size:14px}
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102336"><title>造物纪 · 星火长歌 S10.7｜山海同盟</title><style>:root{color-scheme:dark;--ink:#102538;--gold:#f7d692;--muted:#afc6cf;--line:#ccdbdf27;--aqua:#7de1cd;--pad:14px;--top:max(var(--pad),env(safe-area-inset-top));--bot:max(var(--pad),env(safe-area-inset-bottom));font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#17517a;color:#fff1cf;font-size:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;user-select:none;overscroll-behavior:none}
 #terrain,#earth,#hud,#veil{position:fixed;inset:0;height:100%;width:100%}#terrain{pointer-events:none;will-change:transform;right:auto;bottom:auto}#earth{touch-action:none;cursor:grab}#hud{pointer-events:none;box-shadow:inset 0 0 72px #0a17314a}
 #hud>*{position:absolute;pointer-events:auto}button,input,select,textarea{font:inherit;color:inherit}
@@ -1174,7 +1174,7 @@ html.uiRV-notice body:has(#hud.cosmos) #panel[hidden]~#toast:not(:empty){
 <div id="spell"></div><div id="summon"></div><div id="target"></div><div id="uiAmapHint" role="status" aria-live="polite"></div><div id="uiACrosshair" aria-hidden="true"></div>
 </div>
 <button id="s98-persist-warning" type="button" data-do="shareSave" hidden aria-live="polite">导出备份</button>
-<section id="s98-gate" role="dialog" aria-modal="true" aria-labelledby="s98-head"><img id="s100-cover" alt="" aria-hidden="true"><div id="s98-frame"><div id="s98-brand"><span>山河纪事 · 星火长歌</span><span>S10.6 / 山河月歌</span></div><h1 id="s98-head" tabindex="-1">造物纪</h1><div id="s98-content"><p>正在翻开世界之书…</p></div><p id="s98-msg" role="status" aria-live="polite"></p></div></section><noscript>《造物纪》需要启用 JavaScript 才能运行。</noscript><div id="veil" hidden></div><aside id="panel" role="dialog" aria-modal="true" aria-labelledby="pageTitle" class="glass" hidden></aside><div id="toast" role="status" aria-live="polite"></div>
+<section id="s98-gate" role="dialog" aria-modal="true" aria-labelledby="s98-head"><img id="s100-cover" alt="" aria-hidden="true"><div id="s98-frame"><div id="s98-brand"><span>山河纪事 · 星火长歌</span><span>S10.7 / 山河月歌</span></div><h1 id="s98-head" tabindex="-1">造物纪</h1><div id="s98-content"><p>正在翻开世界之书…</p></div><p id="s98-msg" role="status" aria-live="polite"></p></div></section><noscript>《造物纪》需要启用 JavaScript 才能运行。</noscript><div id="veil" hidden></div><aside id="panel" role="dialog" aria-modal="true" aria-labelledby="pageTitle" class="glass" hidden></aside><div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const glyph={
@@ -1404,10 +1404,25 @@ function social(t,c){
 const s105Key=['food','wood','ore'],s105Good=['粮','木','矿'],s105Industry=['平畴粮田','山林木场','山麓石作'],s105RegionMemo=new WeakMap();
 function s105State(){return W.s105World||(W.s105World={v:1,seq:0,last:-1,seasonAt:-1,active:[],recent:[],issued:[0,0,0],given:[0,0,0],back:[0,0,0],spoil:[0,0,0],works:0,arrivals:0,agebook:[]})}
 function s105Read(){return W.s105World}
-function s105TitlePref(write){const key='genesis.s105.lastMap';try{
- if(write){if(!s98p.transient)localStorage.setItem(key,JSON.stringify([write.shape,write.size,write.rules]));return}
- const a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)&&a.length===3&&a.every(Number.isInteger)&&a[0]>=0&&a[0]<=2&&a[1]>=0&&a[1]<=2&&a[2]>=0&&a[2]<=3)return {seed:'',shape:a[0],size:a[1],rules:a[2]}
- }catch{}return {seed:'',shape:0,rules:0,size:0}}
+function s105TitlePref(write){
+ const key='genesis.s105.lastMap';
+ try{
+  let values;
+  if(write)values=[write.shape,write.size,write.rules];
+  else{
+   values=JSON.parse(localStorage.getItem(key));
+   if(!values){
+    const prior=JSON.parse(localStorage.getItem('genesis.prefs'))?.lastMap105;
+    if(prior)values=[prior.shape,prior.size,prior.rules]
+   }
+  }
+  if(!Array.isArray(values)||values.length!==3)return;
+  const [shape,size,rules]=values;
+  if(![0,1,2].includes(shape)||![0,1,2].includes(size)||![0,1,2,3].includes(rules))return;
+  if(write&&!s98p.transient)localStorage.setItem(key,JSON.stringify(values));
+  return {seed:'',shape,size,rules}
+ }catch{}
+}
 function s105Region(t){
  const cached=s105RegionMemo.get(t);if(cached&&cached.grid===land&&cached.x===t.x&&cached.y===t.y)return cached.k;
  let groveN=0,hill=0;
@@ -1588,7 +1603,7 @@ function labor(t,c){
  }}
 }
 function restore(data){
- fieldPair=0;W=data;clock();terrain();cacheAlive=Object.assign(Object.create(null),Object.fromEntries(W.people.map(p=>[p.id,p])));townsById=Object.assign(Object.create(null),Object.fromEntries(W.towns.map(t=>[t.id,t])));recount();dirty=true;fx=[];follow=0;active='';focusID=0;if(typeof ensureLore==='function')ensureLore();if(!W.almanac)newAlmanac();else if(W.almanac.page&&!story100Current(W.almanac.page))almanacTick()
+ farmGuide105=false;fieldPair=0;W=data;clock();terrain();cacheAlive=Object.assign(Object.create(null),Object.fromEntries(W.people.map(p=>[p.id,p])));townsById=Object.assign(Object.create(null),Object.fromEntries(W.towns.map(t=>[t.id,t])));recount();dirty=true;fx=[];follow=0;active='';focusID=0;if(typeof ensureLore==='function')ensureLore();if(!W.almanac)newAlmanac();else if(W.almanac.page&&!story100Current(W.almanac.page))almanacTick()
 }
 const muster=new Set();
 // All automatic save requests within one simulated step coalesce into a
@@ -1906,6 +1921,7 @@ function bonus(c,k){
 function learn(c,forced=false){
  let i=nextTech(c);if(i<0)return false;
  if(!forced)c.rp-=cost(c);
+ if(leap?.mark103)leap.mark103.discoveries++;
  c.know.push(i);let k=effect(i);if(!c.bonus)c.bonus={};
  c.bonus[k]=(c.bonus[k]||0)+effects[k][1]/(['life','peace'].includes(k)?1:100);
  let was=c.era;c.era=Math.min(eras.length-1,floor(c.know.length/8));
@@ -2849,7 +2865,7 @@ function drawWorld(G){
  if(artReady){groveLayer(G);staticSea(G)}
  if(mode===1)drawBorders(G);
  for(let u of townDraw)if(visible(u.x+u.tile.width/2,u.y+u.tile.height/2,Math.max(u.tile.width,u.tile.height)/2+Math.max(padX,padY)*U/(zoom*px)))G.drawImage(u.tile,u.x,u.y);
- if(artReady){cityLayer(G);fieldMark103(G)}else if(W.lantern?.seq)lampFallback(G);
+ if(artReady)cityLayer(G);else if(W.lantern?.seq)lampFallback(G);
  for(let b of W.ruins){let x=b.x*U,y=b.y*U;if(artReady){impactBasin(G,x,y);continue}oval(G,x,y,22,17,'#513a36');oval(G,x,y-3,21,16,'#956149');oval(G,x,y-1,17,12,'#4d3536');oval(G,x,y-2,11,6,'#322e3d')}
  }
 function burst(p,col,n=22){if(slowMotion||fx.length>500)return;for(let j=0;j<n;j++){let a=Math.random()*TAU,d=.6+Math.random()*3;fx.push({x:p.x,y:p.y,dx:Math.cos(a)*d,dy:Math.sin(a)*d-2.3,t:0,len:.5+Math.random(),col})}}
@@ -2889,6 +2905,7 @@ function drawScene(dt){
  daylight(g,level,ox,oy,Z,s);
  g.save();g.setTransform(px*Z,0,0,px*Z,ox,oy);
  g.globalAlpha=1-Math.max(level,0)*.18;
+ if(artReady&&farmGuide105&&!active)fieldMark103(g);
  drawPeople(g,s,dt);g.globalAlpha=1;
  s105Map(g);if(W.lantern?.seq)nightFair(g,s,level,Z);
  if(artReady)liveSea(g,s,level,Z);
@@ -3393,6 +3410,7 @@ function s97CityOrder(t,op){
 function s97CityExecute(t,op,token){
  if(!t||city(t.id)!==t||token!==s97CityToken(t))return {ok:false,msg:'账目或归属已变，请看最新仓簿。'};
  const q=s97CityOrder(t,op);if(!q.ok)return q;
+ const before=floor(t.wood);
  if(op==='open'){
   t.wood-=8;t.s97City={v:1,stock:0,auto:true,rev:1,move:-1,relief:-1,amount:0};
  }else{
@@ -3401,7 +3419,9 @@ function s97CityExecute(t,op,token){
   else if(op==='out'){t.food+=q.qty;s.stock-=q.qty;s.move=W.tick}
   else s.auto=op==='on';s.rev++;
  }
- if(op==='open'||op==='in'){opportunity101(op==='in'?3:1);sfx10Play(op==='in'?'store':'build',true)}else sfx10Play(op==='out'?'harvest':'tap');
+ if(op==='open'||op==='in'){
+  q.msg=(op==='open'?'已立仓':'12 粮入库')+' · 木材 '+before+' → '+floor(t.wood);
+  opportunity101(op==='in'?3:1);sfx10Play(op==='in'?'store':'build',true)}else sfx10Play(op==='out'?'harvest':'tap');
  return q;
 }
 function s97CitySeason(t){
@@ -3714,12 +3734,17 @@ function s97CityPage(t){
   '<p>每季可手动存或取一次。存入 12 粮耗 1 木，至少留 '+s97CityFloor(t)+' 粮给居民；取粮每次最多 15。</p><div class="wrap">'+s97CityButtons(t,['in','out'])+'</div>'+
   '<p>每逢换季，若日用粮少于人口的 1.5 倍，自动发放可从封仓补足差额，每季最多 15 粮。'+
   (s.relief<0?'尚无自动赈济记录。':'最近于'+sightDate(s.relief)+'发出 '+s.amount+' 粮。')+'</p>'+s97CityButtons(t,[s.auto?'off':'on']);
- return [t.name+' · 城务台',metrics+act('s99Works:'+t.id,'城建委托 · 普通建设','primary')+act('s98Shift:'+t.id,'工坊轮班 · 调度本城劳力','gild')+'<h3>常平仓</h3><div class="card">'+granary+'</div>'+projects+act('s100TrialTown:'+t.id+':0','安民试炼')];
+ const receipt=bookState().receipt?'<p>'+s97Text(bookState().receipt)+'</p>':'';
+ const lesson=year===1&&t===home103()&&W.annual101?.i===1;
+ const store='<h3>常平仓</h3><div class="card">'+granary+'</div>';
+ const next=lesson?'<div class="wrap">'+(W.annual101.done?act('goals','查看本年谕旨','primary'):'')+act('observe105','自由观察')+'</div>':'';
+ return [t.name+' · 城务台',receipt+metrics+next+(lesson?store:'')+act('s99Works:'+t.id,'城建委托 · 普通建设','primary')+act('s98Shift:'+t.id,'工坊轮班 · 调度本城劳力','gild')+(lesson?'':store)+projects+act('s100TrialTown:'+t.id+':0','安民试炼')];
 }
 function s97CityDo(id,payload){
  if(bookState().a!=='s97City:'+id)return;
  const parts=String(payload||'').split('~'),t=city(id);
  const q=parts.length===2?s97CityExecute(t,parts[0],parts[1]):{ok:false,msg:'仓簿指令无效。'};
+ if(q.ok)bookState().receipt=q.msg;
  panel();toast(q.msg);if(q.ok)autoSave();
 }
 
@@ -3788,24 +3813,24 @@ function chooseTempo(k){
 }
 function leapMark103(){
  const a=tally101();
- return {start:year,tid:W.tid,war:W.stats.war||0,tech:W.c.reduce((n,c)=>n+c.know.length,0),completed:a.filed+a.saved.length+(a.done&&!a.taken?1:0)}
+ return {start:year,tid:W.tid,war:W.stats.war||0,tech:W.c.reduce((n,c)=>n+c.know.length,0),discoveries:0,completed:a.filed+unfiled107(a)}
 }
 function endMark103(b){
  const a=tally101(),e=leapMark103();
- W.leapRecap103={start:b.start,end:year,towns:Math.max(0,e.tid-b.tid),war:Math.max(0,e.war-b.war),tech:Math.max(0,e.tech-b.tech),done:Math.max(0,e.completed-b.completed),
-  claims:a.saved.length+(a.done&&!a.taken?1:0),due:a.carry+(W.mode===1?0:(a.saved.length+(a.done&&!a.taken?1:0))*8)};
+ W.leapRecap103={start:b.start,end:year,towns:Math.max(0,e.tid-b.tid),war:Math.max(0,e.war-b.war),tech:Math.max(0,e.tech-b.tech),discoveries:b.discoveries,done:Math.max(0,e.completed-b.completed),
+  claims:unfiled107(a),due:a.balance};
 }
 function recapBox103(){
  const r=W.leapRecap103;if(!r)return '';
- return '<section class="card"><small>最近一次定时快进</small><h3>推演纪要 · 第 '+r.start+' 至 '+r.end+' 年</h3><p>新建城镇 '+r.towns+' 座 · 新爆发战争 '+r.war+' 场 · 各文明新解锁科技合计 '+r.tech+' 项。</p><p>新完成谕旨 '+r.done+' 份；结束时待收录 '+r.claims+' 份、合计可领神力 '+r.due+' 点。</p>'+act('goals','打开当前谕旨账簿')+'</section>'
+ return '<section class="card"><small>最近一次定时快进</small><h3>推演纪要 · 第 '+r.start+' 至 '+r.end+' 年</h3><p>新建城镇 '+r.towns+' 座 · 新爆发战争 '+r.war+' 场 · 各文明新增科技合计 '+r.tech+' 项'+(r.discoveries===undefined?'':'（技术突破 '+r.discoveries+' 项）')+'。</p><p>新完成谕旨 '+r.done+' 份；结束时待收录 '+r.claims+' 份、合计可领神力 '+r.due+' 点。</p>'+act('goals','收录与领奖','primary')+' '+act('log','查看史书')+' '+act('close','回到山河')+'</section>'
 }
-function validRecap103(w){const r=w.leapRecap103;return r===undefined||(r&&Object.keys(r).length===8&&['start','end','towns','war','tech','done','claims','due'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)&&r.start>=1&&r.start<=r.end&&r.end<=1+floor(w.tick/YEAR))}
+function validRecap103(w){const r=w.leapRecap103;return r===undefined||(r&&(Object.keys(r).length===8||Object.keys(r).length===9&&Number.isSafeInteger(r.discoveries)&&r.discoveries>=0)&&['start','end','towns','war','tech','done','claims','due'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)&&r.start>=1&&r.start<=r.end&&r.end<=1+floor(w.tick/YEAR))}
 let leap=null;
 function timePage(){
  let t=paceOf();
- return ['时光推演','<div class="card shot"><small>'+W.name+' · 第 '+year+' 年</small><h2>'+eras[topAgeNow()]+'时代</h2>'+gap+bar(liveTech103()/88*100,'#e5bf72')+'<p>存续地表文明最多已解锁 '+liveTech103()+' / 88 项科技。历史最高：'+eras[histEra103()]+'时代。</p></div>'+recapBox103()+
+ return ['时光推演','<div class="card shot"><small>'+W.name+' · 第 '+year+' 年</small><h2>当前时代 · '+eras[topAgeNow()]+'时代</h2>'+gap+bar(topTech()/88*100,'#e5bf72')+'<p>存续地表文明最多已解锁 '+topTech()+' / 88 项科技。历史最高：'+eras[histEra103()]+'时代。</p></div>'+recapBox103()+
  '<h3>定时快进</h3><p>以 30 倍推演，到达目标时暂停，保存到独立的推演栏。再次抵达会替换该栏。手动更改速度可取消目标。</p>'+gap+
- '<div class="wrap">'+[5,25,100].map(n=>act('leap:'+n,n+' 年')).join('')+(topAgeNow()<10?act('leap:0','下个时代','primary'):'')+(leap?act('halt','取消推演'):'')+'</div><p>时代推演最多运行 150 年，文明灭绝时也会停止。</p>'+
+ '<div class="wrap">'+[5,25,100].map(n=>act('leap:'+n,n+' 年')).join('')+(topAgeNow()<10?act('leap:0','下个时代 · '+eras[topAgeNow()+1],'primary'):'')+(leap?act('halt','取消推演'):'')+'</div><p>时代推演最多运行 150 年，文明灭绝时也会停止。</p>'+
  jumpPage()+'<h3>科研节奏</h3><div class="wrap">'+tempos.map((s,i)=>act('tempo:'+i,s,i===t?'on':'')).join('')+'</div>'+gap+
  '<p>'+['每项研发约需经典成本的 65%，适合快局。','沿用初版的科研效率和成本。','沿用 S6.2 的慢速科研，适合观察世代更替。'][t]+'</p><small>只影响当前世界。调整后按比例保留研发进度。'+(W.tempo===undefined?'旧存档未标记节奏，当前沿用长歌。':'')+'</small>']
 }
@@ -3885,14 +3910,14 @@ function storeSave(n=0){
 }
 function readSave(n){let first0=n===0&&!s98p.first;try{let raw=localStorage.getItem(slot(n));if(first0){s98p.first=true;if(s98ExpectedAuto===undefined)s98ExpectedAuto=raw}if(!raw)return null;let a=validated(raw);if(a?.w?.v===1){if(!n){lastGoodAuto=raw;if(first0)s98State('ready')}return a}}catch(e){if(first0){s98p.first=true;s98Lock('启动时无法读取自动栏。为免覆盖旧世界，本次不写入本机存档；离开前请导出 JSON。')}}return null}
 function newSeed(){return (Date.now()^floor(Math.random()*4294967296))>>>0}
-function createWorld(seed=newSeed(),form=0,num=7,game=0,inherit=-1,tempo=1,size=2){const carry=journey100CurrentCarry(inherit)?W:null;seaFocus=0;leaveSky();mode=0;leap=null;acc=0;shake=0;skyEffects=[];setup(seed,form,num,game,innerHeight>innerWidth,size);W.tempo=tempo;W.lantern=freshLamps(true);receive(inherit,carry);resize();fit();paused=false;speed=1;closePanel();storeSave();hud()}
+function createWorld(seed=newSeed(),form=0,num=7,game=0,inherit=-1,tempo=1,size=2){const carry=journey100CurrentCarry(inherit)?W:null;seaFocus=0;leaveSky();mode=0;leap=null;acc=0;shake=0;skyEffects=[];setup(seed,form,num,game,innerHeight>innerWidth,size);s105TitlePref({shape:form,size,rules:game});W.tempo=tempo;W.lantern=freshLamps(true);receive(inherit,carry);resize();fit();paused=false;speed=1;closePanel();storeSave();hud()}
 function resume(a){seaFocus=0;leaveSky();mode=0;leap=null;invalidateAuto();acc=0;shake=0;skyEffects=[];restore(a.w);resize();fit();paused=true;speed=1;closePanel();hud()}
 function dock(){return [['god','bolt','神权'],['realms','flag','列国'],['tech','tech','科技'],['people','folk','众生'],['log','book','史书'],['goals','cup','伟业'],['sky','star','星海']]}
 function html(id,s){let a=$(id);if(a._last!==s){const focus=ui99FocusRecord(a);const scroll=a.scrollLeft||0;a.innerHTML=s;a._last=s;setGems(a);a.scrollLeft=scroll;if(focus&&!nav.length&&!s98Opened)ui99Refocus(a,focus);if(uiALayoutFallback)uiARequestLayout();uiPQueueRects()}}
 function hud(){
  syncEra102();if(inSpace)return spaceHud();
  alertMenu();buildKey();
- let n=live().length,e=eras[Math.max(0,...live().map(c=>c.era))];
+ let n=live().length,e=eras[topAgeNow()];
  html('banner',uiAXButton('overview',gem(0,51,'logo')+'<div><strong>造物纪<i class="seasonMark s'+season+'"></i></strong><small>第 '+year+' 年 · '+solarDays[currentTerm()][0]+' · '+e+'</small></div>','','世界概览','造物纪，第 '+year+' 年，'+solarDays[currentTerm()][0]+'，'+e+'时代，查看世界概览'));
  html('stats',uiAXButton('people',gem(4,26,'folk')+W.people.length,'','人口','人口 '+W.people.length+' 人，查看众生')+'<i></i>'+uiAXButton('realms',gem(2,25,'flag')+n,'','文明','文明 '+n+' 个，查看列国')+'<i></i>'+uiAXButton(typeof cast==='function'?'god':'overview',gem(13,25,'diamond')+(W.mode===1?'∞':floor(W.power)),'','神力','神力 '+(W.mode===1?'无限':floor(W.power))+'，'+(typeof cast==='function'?'打开神权':'查看世界概览')));
  html('tools',btn('scenery',icon('view'),'viewKey','纯净观景，轻点地图退出')+btn('layer',gem(14,31,'map'),mode?'on':'','切换疆域')+btn('s98menu',gem(31,29,'menu'),'','游戏菜单：暂停、存档与设置'));
@@ -4337,10 +4362,15 @@ function page(a,n,d){
  if(a==='command100')return command100Page(n,d);
  if(a==='uiAspell')return uiASpellPage();
  if(a==='ui99quick')return ui99Page();
- if(a==='s98arrival')return ['第一缕炊烟','<div class="card shot"><h2>你的第一座聚落已点燃篝火</h2><p>拖动地图，轻点城镇旗标就能认识这里的人。时间会在打开面板时暂停，你不用抢着做决定。</p>'+(firstFarm103()?'<p><b>◆ '+s97Text(home103().name)+'的第一块农田</b>　回到地图找金色田标，点田即可查看储粮入口。成功储粮后田标消失。</p>':'')+'</div><div class="grid">'+act('cradle99','新手实战','primary')+act('practice101','治世四课')+act('close','开始观察')+act(typeof journey98Summary==='function'?'journey98':'goals',typeof journey98Summary==='function'?'查看旅程手册':'查看伟业')+'</div>'+gap+'<p>右上角菜单可随时暂停、调画质和导出存档。</p>'];
+ if(a==='s98arrival'){
+  const town=firstGoal105();
+  const intro=town?'<h2>为第一座聚落备粮</h2>'+grainLesson105(town)+'<p>点农田可管理粮仓，点旗标看全城。打开面板时，时间暂停。</p>':
+   '<h2>你的第一座聚落已点燃篝火</h2><p>拖动地图，轻点城镇旗标就能认识这里的人。时间会在打开面板时暂停，你不用抢着做决定。</p>';
+  return ['第一缕炊烟','<div class="card shot">'+intro+'</div><div class="grid">'+act('cradle99','新手实战','primary')+act('practice101','治世四课')+(town?act('goals','本年谕旨'):act('close','开始观察'))+act('journey98','查看旅程手册')+'</div>'+gap+'<p>右上角菜单可随时暂停、调画质和导出存档。</p>']
+ }
  if(a==='cradle99')return cradle99Page();
  if(a==='cradleAim99')return cradle99Aim(n,d);
- if(a==='credits99')return ['关于与鸣谢','<div class="card"><h2>造物纪 · 星火长歌</h2><p>单机文明演化沙盒 · S10.6</p><p>独立项目：造物纪制作团队<br>程序与制作辅助：ChatGPT、Dot、Muse<br>美术协作：Muse，与既有游戏素材共同组成当前画风。<br>音乐 · 山河初卷与十一首时代配乐<br>原版曲目 · 星河归帆<br>新增音乐与拟音由 Sound 生成，经剪辑、分层混音和响度调整。</p></div><div class="card"><b>存档与隐私</b>'+s100PrivacyInfo()+''+act('shareSave','导出备份','gild')+'</div>'+act('back','返回')];
+ if(a==='credits99')return ['关于与鸣谢','<div class="card"><h2>造物纪 · 星火长歌</h2><p>单机文明演化沙盒 · S10.7</p><p>独立项目：造物纪制作团队<br>程序与制作辅助：ChatGPT、Dot、Muse<br>美术协作：Muse，与既有游戏素材共同组成当前画风。<br>音乐 · 山河初卷与十一首时代配乐<br>原版曲目 · 星河归帆<br>新增音乐与拟音由 Sound 生成，经剪辑、分层混音和响度调整。</p></div><div class="card"><b>存档与隐私</b>'+s100PrivacyInfo()+''+act('shareSave','导出备份','gild')+'</div>'+act('back','返回')];
  let trial100Page=s100TrialPages(a,n,d);if(trial100Page)return trial100Page;
  if(a==='journey98')return journey98Page(n);
  if(a==='atlas97')return s97Index();if(a==='research97')return s97Tech(n);
@@ -4394,7 +4424,7 @@ function page(a,n,d){
  let kin=[['伴侣',p.mate],['母亲',p.mother],['父亲',p.father],['挚友',p.friend],['宿敌',p.rival],...p.kids.map(i=>['子女',i])].filter(([k,i])=>person(i));
  return [p.name+(p.hero?' · 英雄':p.genius?' · 天才':''),'<div class="card">'+portrait(p,c)+'<div class="between"><b>'+(p.g?'女':'男')+' · '+((p.end||year)-p.born)+' 岁 · '+traits[p.trait]+'</b>'+dot(c)+c.name+'</div><p>'+jobs[p.job]+'　'+(p.end?'第 '+p.end+' 年'+p.why:t.name+'　'+(p.sick?'患病':'健康'))+'</p>'+(!p.end?bar(p.hp,'#e79778')+'<small>生命 '+round(p.hp)+'　心情 '+round(p.happy)+(p.mate?'　感情 '+round(p.love):'')+'</small>':'')+'<div style="clear:both"></div></div>'+persona(p,t)+act('s104SocBio:'+p.id,'百工手记 · 师承与家书','gild')+gap+(W.orbit?.mail?.some(s=>s.actor===p.id||s.reader===p.id)?act('post:'+W.orbit.mail.findIndex(s=>s.actor===p.id||s.reader===p.id),'查看星海家书','cold')+gap:'')+familyCard(p)+'<div class="wrap">'+lineLink(p)+act('lineage:'+n,'家谱')+act('fav:'+p.id,W.fav.includes(p.id)?'取消关注':'☆ 关注')+(!p.end?act('follow:'+p.id,'跟随观察','primary')+act('t:'+t.id,t.name):'')+'</div><h3>亲友与羁绊</h3><div class="wrap">'+(kin.map(([k,i])=>btn('p:'+i,k+' · '+person(i).name+(person(i).end?' †':''),'pill')).join('')||'尚无记录')+'</div><h3>个人小传</h3>'+p.bio.map(s=>'<div class="line">'+s+'</div>').join('')]
  }
- if(a==='log')return ['世界编年史','<div class="card"><small>历代最高</small><b>'+eras[histEra103()]+'时代 · '+topTech()+' 项科技</b></div>'+almanacLink()+'<div class="wrap">'+btn('tab:log:0','近事','pill '+(!n?'on':''))+btn('tab:log:1','大事记','pill '+(n?'on':''))+btn('replay','地图','pill')+btn('routes','迁徙','pill')+btn('clans','世家','pill')+btn('tales','传奇','pill on')+'</div>'+gap+listPanel('log',n||0)];
+ if(a==='log')return ['世界编年史','<div class="card"><small>历史最高时代</small><b>'+eras[histEra103()]+'时代 · '+peakTech105()+' 项科技</b></div>'+almanacLink()+'<div class="wrap">'+btn('tab:log:0','近事','pill '+(!n?'on':''))+btn('tab:log:1','大事记','pill '+(n?'on':''))+btn('replay','地图','pill')+btn('routes','迁徙','pill')+btn('clans','世家','pill')+btn('tales','传奇','pill on')+'</div>'+gap+listPanel('log',n||0)];
  if(a==='rescue')return ['旧自动存档已保护',(readSave(7)?act('confirmLoad:7','读取上次可用的自动档','primary')+gap:'')+'<div class="card shot"><h2>没有覆盖旧进度</h2><p>本版无法读取自动栏。已暂停自动保存和推演栏写入，当前画面为临时世界。可继续使用三个手动栏，也可导入一份有效备份。</p></div><p>建议先保存旧数据原文，再决定是否用当前进度替换自动栏。原文用 JSON 字符串封装，保留原始压缩内容供修复。</p>'+gap+act('rawOld','查看旧数据原文')+gap+'<textarea rows="3" id="rawBox" readonly placeholder="点上方按钮后可长按复制"></textarea>'+gap+'<div class="wrap">'+act('save','手动存档与导入')+act('unlockOld','重新启用自动栏','danger')+'</div>'];
  if(a==='unlockOld')return ['重新启用自动栏','<p>确认用当前世界替换旧自动栏？这会清除未能读取的旧数据，手动栏不受影响。</p>'+gap+act('back','保留旧数据')+' '+act('allowAuto','替换自动栏','danger')];
  if(a==='save'){
@@ -4428,6 +4458,11 @@ function doAction(cmd){
  switch(a){
  case 'cradleCast99':cradle99Cast(n,d);break;
  case 'cradleWait99':cradle99Wait();break;
+ case 'observe105':farmGuide105=false;lastStill='';closePanel();break;
+ case 'farmGuide105':{
+  const farm=firstGoal105()?.b.find(b=>b.k===2);if(!farm)break;
+  closePanel();visitTown(true);cx=farm.x;cy=farm.y;bound();toast('轻点金圈农田，立仓储粮');break
+ }
  case 'cradlePlay100':cradlePlay100();break;
  case 'journey100EndResume':journey100EndResume();break;
  case 's98RetryAuto':if(!oldProtected&&!s98p.transient){if(storeSave())toast('已验证自动栏写入');panel()}break;
@@ -4509,6 +4544,7 @@ function hitPlot103(p){
  const X=p.x*U,Y=p.y*U;
  for(let i=drawPlots103.length-1;i>=0;i--){
   const a=drawPlots103[i];if(!a.t)continue;
+  if(a.k===0&&X>=a.x-18&&X<=a.x-11&&Y>=a.y-18&&Y<=a.y-10&&city(a.t.id)===a.t&&a.t.b.includes(a.b))return {flag:true,t:a.t};
   const h=a.w*artRect[a.j][3]/artRect[a.j][2],u=(X-a.x)/a.w+.5,v=(Y-a.y)/h+1;
   if(u<0||u>=1||v<0||v>=1)continue;
   const mask=alphaPlot103(a.j),ix=(v*64|0)*64+(u*64|0);
@@ -4566,9 +4602,10 @@ function tap(x,y,touch=false){
  let dx=p.x-(pos?.rx??u.x),dy=p.y-(pos?.ry??u.y)+(artReady?(age(u)<15?.38:.55)*(pos?.figureScale||1):(age(u)<15?.45:.68));
  let d=Math.hypot(dx,dy);if(d<D){D=d;f=u}
  }
- if(f&&zoom>=11){sfx10Play('person');openPage('p:'+f.id);return}
+ if(f&&zoom>=11&&(!picked103||D<.38)){sfx10Play('person');openPage('p:'+f.id);return}
+ if(picked103?.flag){sfx10Play('town');openPage('t:'+picked103.t.id);return}
  if(picked103){uiAClearTap();if(picked103.l){sfx10Play(lanternFX102(picked103.l));openPage('lamp:'+picked103.l.id)}else{sfx10Play(plotSounds103[picked103.k]||'town');openPage('plot103:'+picked103.t.id+':'+plotKey103(picked103.b))}return}
- let t=W.towns.find(t=>dist(t,p)<Math.max(4.4,24/zoom));
+ const t=(zoom<10||!artReady)&&W.towns.find(t=>dist(t,p)<Math.max(4.4,24/zoom));
  if(t){sfx10Play('town');openPage('t:'+t.id);return}
  if(f){sfx10Play('person');openPage('p:'+f.id);return}
  sfx10Play(terrainFX102(p));
@@ -4714,16 +4751,16 @@ const goalDefs=[
  ['小小神迹','向任意城镇施放一次神权',1,()=>W.stats.spell],
  ['人间烟火','见证十个孩子出生',10,()=>W.stats.birth],
  ['古物低语','解开一处遗迹',1,()=>W.mods.filter(m=>m.done).length],
- ['拂晓','任意文明掌握八项科技',8,()=>topTech()],
+ ['拂晓','任意文明掌握八项科技',8,()=>peakTech105()],
  ['城与邦','世界中出现四座城镇',4,()=>W.towns.length],
  ['历史岔路','亲自回应两次祈愿',2,()=>W.stats.answer||0],
  ['山海相逢','见证一次结盟或战争',1,()=>W.stats.ally+W.stats.war],
  ['英雄史诗','见证三名英雄诞生',3,()=>W.stats.hero],
  ['万家灯火','世界人口达到三百',300,()=>W.people.length],
  ['时间旅人','解开五处遗迹',5,()=>W.mods.filter(m=>m.done).length],
- ['万物轰鸣','引领文明进入工业时代',48,()=>topTech()],
+ ['万物轰鸣','引领文明进入工业时代',48,()=>peakTech105()],
  ['长明之夜','建成三座奇观',3,()=>W.towns.reduce((v,t)=>v+count(t,7),0)],
- ['问天','进入太空时代',72,()=>topTech()],
+ ['问天','进入太空时代',72,()=>peakTech105()],
  ['星海来信','完成第一座星外殖民地',1,()=>W.route.length*18+W.stars.filter(a=>a.owner).length],
  ['故乡','集齐十一件文明遗产',11,()=>W.mods.filter(m=>m.done).length],
  ['漫天星火','累计在十二颗星体点亮灯塔（含封存星区）',12,()=>W.route.length*18+W.stars.filter(a=>a.owner).length]
@@ -4736,13 +4773,14 @@ const badges=[
  ['风起','见证叛乱',()=>W.stats.revolt],['王旗落地','见证王朝更替',()=>W.stats.dynasty],['逐鹿','见证五次战争',()=>W.stats.war>=5],
  ['百舸','缔结二十次盟约',()=>W.stats.ally>=20],['众志成城','诞生五十人的城市',()=>W.towns.some(t=>t.pop.length>=50)],['四海一家','五个盟约同时生效',()=>W.rel.filter(q=>q.state===1&&civ(q.a).n&&civ(q.b).n).length>=5],
  ['古老回声','发现三份遗产',()=>W.mods.filter(q=>q.done).length>=3],['画卷','解开所有遗迹',()=>W.mods.every(q=>q.done)],['盛世','人口达到 600',()=>W.people.length>=600],
- ['咫尺天涯','迈入信息时代',()=>topTech()>=64],['出发','建成星港并发射飞船',()=>W.c.some(c=>c.ships)],['群星之子','任一文明完成 88 项科技',()=>topTech()===88],
+ ['咫尺天涯','迈入信息时代',()=>peakTech105()>=64],['出发','建成星港并发射飞船',()=>W.c.some(c=>c.ships)],['群星之子','任一文明完成 88 项科技',()=>peakTech105()===88],
  ['灯塔守护者','占领一整张星图',()=>W.stars.every(a=>a.owner)],['千秋','观察满一千年',()=>year>1000],['有求必应','亲自回应十次祈愿',()=>W.stats.answer>=10],
  ['前尘','观看历史回放',()=>W.stats.replay],['因果','某件古代遗产随探险船抵达新星',()=>W.stars.some(a=>a.owner&&a.cargo)],['群星尽头','完成全部目标',()=>W.quests===goalDefs.length],
  ['安居乐业','见证十户家庭迁居',()=>(W.stats.journeys||0)>=10],['异乡故人','三户家庭前往盟邦',()=>(W.stats.cross||0)>=3],
  ['秉笔直书','见证一篇传奇结卷',()=>W.stats.tales],['故事里的人','亲自做出十次传奇抉择',()=>(W.stats.storyChoices||0)>=10]
 ];
-function topTech(){return Math.max(0,...W.c.map(c=>c.know.length))}
+function topTech(){return liveTech103()}
+function peakTech105(){return Math.max(0,...W.c.map(c=>c.know.length))}
 function anyLeader(){return live().sort((a,b)=>b.know.length-a.know.length||b.n-a.n)[0]}
 function ensureLore(){
  if(!W.mods.length){
@@ -4776,7 +4814,7 @@ function screenshotYear(){
 }
 function progression(){
  ensureLore();
- let best=topTech();
+ let best=peakTech105();
  for(let m of W.mods)if(!m.lit&&best>=myths[m.i][1]){m.lit=1;log('遗迹「'+myths[m.i][0]+'」发出微光。',0,'遗迹')}
  for(let i=0;i<badges.length;i++)if(!W.badges.includes(i)&&badges[i][2]()){
  W.badges.push(i);W.power=Math.min(150,W.power+6);
@@ -4895,7 +4933,7 @@ function cradle99State(){
  const support=['丰收','治愈','守护','突破','创生','英雄','和约'].reduce((a,k)=>a+(W.custom?.[k]||0),0);
  const heritage=W.mods.filter(r=>r.done===1||r.done===2);
  const steps=[
-  {name:'照顾一座聚落',done:support>0},
+  {name:firstGoal105()?'立仓并储粮 12':'照顾一座聚落',done:!!(W.annual101?.mask&2)||support>0&&!firstGoal105()},
   {name:'为乡亲做一次决定',done:m[0].goals[0].done},
   {name:'留下第一件文明遗产',done:heritage.length>0}
  ];
@@ -4970,7 +5008,9 @@ function cradle99Page(){
  const s=cradle99State(),g=cradle99Summary(),town=cradle99Town(0),lesson1=g.steps[0].done?-1:0,lesson2=g.steps[1].done?-1:1,lesson3=g.steps[2].done?-1:2,lesson=[lesson1,lesson2,lesson3].find(k=>k>=0);
  const step=(i,body)=>'<article class="cr99-lesson"><div class="between"><b>'+String(i+1).padStart(2,'0')+' · '+g.steps[i].name+'</b><small class="'+(g.steps[i].done?'mint':'')+'">'+(g.steps[i].done?'✓ 实战完成':i===lesson?'建议现在尝试':'可任意顺序')+'</small></div>'+body+'</article>';
  let b0='',b1='',b2='';
- if(g.steps[0].done)b0='<p>本世界已有 '+s.support+' 次建设性神迹。可去史书查记录，或继续照顾居民。</p>'+act('log','查看史书');
+ if(firstGoal105())b0=grainLesson105(town);
+ else if(W.annual101?.mask&2)b0='<p>已立仓，12 粮入库。储粮记录保留在治世四课。</p>'+act('goals','查看谕旨');
+ else if(g.steps[0].done)b0='<p>本世界已有 '+s.support+' 次建设性神迹。可去史书查记录，或继续照顾居民。</p>'+act('log','查看史书');
  else if(town){let q=cradle99Quote(town.id,0);b0='<p>推荐从 '+s97Text(town.name)+' 开始：人口 '+town.pop.length+'，现有粮食 '+floor(town.food)+'。丰收消耗 '+(W.mode===1?'0（造物模式）':powers[0][2])+' 神力，立即补粮并延长丰产。</p>'+(q.why?'<p>'+q.why+'</p>':act('cradleAim99:'+town.id+':0','查看花费并确认','primary'))+' '+act('t:'+town.id,'先认识这座城')+' '+act('god','浏览原神权');}
  else b0='<p>母星已无人定居，无法对城镇施法。可在神权页选择创生，于远离旧城的新平地创建文明。</p>'+act('god','查看创生');
  if(s.q&&s.plans.length){
@@ -5100,7 +5140,7 @@ function endPages(a,n,d,b){
  let chart=W.history.map((v,j)=>[j*320/Math.max(1,W.history.length-1),94-v.n/(span.people/93)].join(',')).join(' ');
  return ['历史地图','<div class="between">'+btn('tab:replay:'+Math.max(0,idx-1),icon('back'),'','上一条历史记录')+'<b>第 '+rec.y+' 年 · '+rec.p+' 人 · '+rec.sites.length+' 城</b>'+btn('tab:replay:'+Math.min(W.album.length-1,idx+1),icon('next'),'','下一条历史记录')+'</div><canvas id="hist" width="740" height="'+round(740*Ht/Wd)+'"></canvas><input aria-label="历史年份" aria-valuetext="第 '+rec.y+' 年" id="years" type="range" min="0" max="'+Math.max(0,W.album.length-1)+'" value="'+idx+'"><small>拖动时间轴或点按箭头回看城镇位置与归属。每五年记录一次，较早记录会间隔保留。</small><h3>人口变化 · 近 '+W.history.length+' 年</h3><svg viewBox="0 0 320 104" style="width:100%;background:#0a1a2a;border-radius:10px"><polyline fill="none" stroke="#76e5cb" stroke-width="2" points="'+chart+'"/></svg><h3>当年的城镇</h3>'+rec.sites.map(([x,y,id,m,e,t])=>'<div class="line">'+dot(civ(id))+civ(id).name+' · '+t+'　'+m+' 人　'+eras[e]+'时代</div>').join('')]
  }
- if(a==='guide')return ['造物者手册',act('s100FieldGuide','S10 进阶玩法指南','primary')+'<div class="card pool">'+horizon()+'<div class="manifest"><small>造物纪 · 星火长歌　 S10.6</small><h2>独立文明纪事</h2><p>打开「风物志」，看看眼下能为谁做一个决定。在「山河图」点任意位置，近看那里的山海。旧世界可在存档菜单备份并扩图。点「远航」选港、择船、登岛与收集鲸歌，归航后收入手札。点「营造」建地标、逛灯会。点小屋巡访下一座城，点罗盘看山河全貌。想去更远的地方，点「星海」开启九港重逢。</p></div></div>'+letterCard()+'<div class="wrap">'+act('starStart','九港重逢','cold')+act('starHelp','星海指南')+act('realms','列国交涉')+act('timewarp','时光推演')+act('people','查看居民')+'</div>'+[
+ if(a==='guide')return ['造物者手册',act('s100FieldGuide','S10 进阶玩法指南','primary')+'<div class="card pool">'+horizon()+'<div class="manifest"><small>造物纪 · 星火长歌　 S10.7</small><h2>独立文明纪事</h2><p>打开「风物志」，看看眼下能为谁做一个决定。在「山河图」点任意位置，近看那里的山海。旧世界可在存档菜单备份并扩图。点「远航」选港、择船、登岛与收集鲸歌，归航后收入手札。点「营造」建地标、逛灯会。点小屋巡访下一座城，点罗盘看山河全貌。想去更远的地方，点「星海」开启九港重逢。</p></div></div>'+letterCard()+'<div class="wrap">'+act('starStart','九港重逢','cold')+act('starHelp','星海指南')+act('realms','列国交涉')+act('timewarp','时光推演')+act('people','查看居民')+'</div>'+[
  ['风物志','读一封来自城镇或星港的信。两种决定会改变当地生活，一年后回音送达原属地。城镇易主、荒废或星区更替时，物资不再发放。可在史书查回音、翻阅五卷图鉴。节令故事只保留到本季结束，其他来信最多保留两年。'],
  ['山河图','点右下罗盘看全景。缩远时，「山河图」在「远航」旁，拉近后移到小地图下方。图上的青色菱形标记宜居地，点地图就能前往。经典和辽阔世界可在存档菜单扩至浩瀚，原世界留在「扩图前」栏。'],
  ['营造','点左上角「营造」选择地标和位置。领地有对应的木材、矿石就能动工。任命守灯人，落成后选定本城的习俗。一起点亮十二种地标，就能种下千愿树。'],
@@ -5441,7 +5481,7 @@ function backupAction(a,b,d){
  return false
 }
 function saveExtra(){
- return mixPanel101()+'<div class="wrap">'+act('shareSave','导出备份')+act('bring','导入世界')+act('prefs','怎么玩')+act('credits99','关于与鸣谢')+act('sfx10','音效 · '+(sfx10Enabled?'开':'关'))+(typeof musicSwitch==='function'?act('music','音乐 · '+(musicOn?'开':'关')):'')+'</div>'+gap+'<small>《造物纪》· 星火长歌　S10.6 · 独立单机版<br>世界法则 · '+['演化','造物','静世','险境'][W.mode]+'　种子 '+W.seed+'</small>'
+ return mixPanel101()+'<div class="wrap">'+act('shareSave','导出备份')+act('bring','导入世界')+act('prefs','怎么玩')+act('credits99','关于与鸣谢')+act('sfx10','音效 · '+(sfx10Enabled?'开':'关'))+(typeof musicSwitch==='function'?act('music','音乐 · '+(musicOn?'开':'关')):'')+'</div>'+gap+'<small>《造物纪》· 星火长歌　S10.7 · 独立单机版<br>世界法则 · '+['演化','造物','静世','险境'][W.mode]+'　种子 '+W.seed+'</small>'
 }
 let s99ReadSeq=0;
 document.addEventListener('change',async e=>{
@@ -9251,7 +9291,7 @@ function lightWash(g,s,level){
 function visitTown(first=false){
  let v=W.towns.filter(t=>t.pop.length);
  if(!v.length)return fit(true);
- if(first&&year===1&&home103()){villageIndex=Math.max(0,v.findIndex(t=>t.id===home103().id))}
+ if(first&&year===1&&home103()){farmGuide105=true;villageIndex=Math.max(0,v.findIndex(t=>t.id===home103().id))}
  else if(first){
   let best=-Infinity;
   v.forEach((t,j)=>{
@@ -11918,9 +11958,10 @@ function visualOptions(){
 // walkable cells. Viewing the chart never advances the world random stream.
 function gridLabel(w=W){return spans[gridId(w)].name+' · '+w.w+' × '+w.h}
 function chooseGrid(){
+ const size=s105TitlePref()?.size??2;
  return '<div class="mapSize"><h3>母星大小</h3><div class="mapScales" role="radiogroup" aria-label="母星大小">'+spans.map((o,i)=>{
   let g=gridFor(i,innerHeight>innerWidth);
-  return '<label><input type="radio" name="mapSize" value="'+i+'" '+(i===2?'checked':'')+'><span><b>'+o.name+'</b><strong>'+o.area+' 倍</strong><small data-size="'+i+'">'+g.w+' × '+g.h+'</small></span></label>'
+  return '<label><input type="radio" name="mapSize" value="'+i+'" '+(i===size?'checked':'')+'><span><b>'+o.name+'</b><strong>'+o.area+' 倍</strong><small data-size="'+i+'">'+g.w+' × '+g.h+'</small></span></label>'
  }).join('')+'</div></div>'
 }
 function selectedGrid(){return +(document.querySelector('input[name="mapSize"]:checked')?.value??2)}
@@ -13018,7 +13059,7 @@ const s100StarterPresets=[
  {name:'静世长卷',desc:'辽阔大陆 · 和平观景',label:'静世',shape:2,size:1,rules:2},
  {name:'险境远征',desc:'经典群陆 · 多灾挑战',label:'险境',shape:0,size:0,rules:3},
  {name:'造物沙盒',desc:'辽阔群陆 · 神迹免耗',label:'造物',shape:0,size:1,rules:1},
- {name:'浩瀚群陆',desc:'四倍面积 · 调粮、易货与百年复兴',label:'标准演化',shape:0,size:2,rules:0}
+ {name:'浩瀚群陆',desc:'经典 4 倍面积 · 推荐百年推演、调粮与远航',label:'标准演化',shape:0,size:2,rules:0}
 ];
 function s100StarterCards(d){
  const current=p=>+d.shape===p.shape&&+d.size===p.size&&+d.rules===p.rules;
@@ -13027,6 +13068,7 @@ function s100StarterCards(d){
 function s100StarterSelection(){
  const shape=$('s98-shape'),size=$('s98-size'),rules=$('s98-rules');
  if(!shape||!size||!rules)return;
+ s105TitlePref({shape:+shape.value,size:+size.value,rules:+rules.value});
  for(let i=0;i<s100StarterPresets.length;i++){
   const p=s100StarterPresets[i],button=$('s100-presets')?.querySelector?.('[data-s98="s100preset'+i+'"]');
   button?.setAttribute('aria-pressed',String(+shape.value===p.shape&&+size.value===p.size&&+rules.value===p.rules))
@@ -13066,7 +13108,7 @@ function s98Screen(page,focusKey){
   const sel=(id,label,arr,val)=>'<label for="'+id+'">'+label+'</label><select id="'+id+'">'+arr.map(([k,v])=>'<option value="'+k+'"'+(String(val)===String(k)?' selected':'')+'>'+v+'</option>').join('')+'</select>';
   body='<div class="form98">'+sel('s98-q','画质',[[0,'自动适配'],[1,'低'],[2,'中'],[3,'高']],quality)+sel('s98-m','动画',['system','quiet','full'].map((v,i)=>[v,['跟随系统','精简','完整'][i]]),motionPref)+sel('ui99-contrast','界面对比度',[['system','随系统'],['high','高对比'],['standard','普通']],ui99Contrast)+sel('uiA-confirm','神力操作确认',[['touch','触屏时确认'],['all','每次确认'],['fast','立即施放']],uiAConfirmMode)+sel('uiA-blank','空白地图触控',[['double','双击缩放'],['single','单击靠近']],uiABlankMode)+sel('uiA-hand','底部控件习惯',[['right','镜头在右（默认）'],['left','镜头在左']],uiAHand)+settings101(sel)+'</div><p>电脑：方向键移动，空格暂停，F 全景，B 存档，Q 快捷控制。手机：时间栏点击倍速可直接选档或打开地图捷径。</p>'+wrap(B('apply','应用设置','primary98')+(W?B('allSettings','更多设置'):'')+back());
  }else if(page==='new'){
-  let d=s98Draft||s105TitlePref();
+  let d=s98Draft||s105TitlePref()||{seed:'',shape:0,size:0,rules:0};
   const select=(id,choices,val)=>'<select id="'+id+'">'+choices.map((v,i)=>'<option value="'+i+'" '+(+val===i?'selected':'')+'>'+s98Esc(v)+'</option>').join('')+'</select>';
   head='点燃第一堆篝火';body='<p>七个文明从各自的聚落出发。你可以旁观，也可以干预。开局后可随时暂停。</p>'+s100StarterCards(d)+'<div class="form98"><label for="s98-shape">地形</label>'+select('s98-shape',['群陆 · 山河交错','列岛 · 破碎海域','大陆 · 广袤腹地'],d.shape)+'<label for="s98-size">母星大小</label>'+select('s98-size',spans.map(v=>v.name),d.size)+'<label for="s98-rules">世界法则</label>'+select('s98-rules',['演化 · 标准规则','造物 · 神迹免耗','静世 · 和平演化','险境 · 多灾多变'],d.rules)+'<label for="s98-seed">种子（选填，可重复同一开局）</label><input id="s98-seed" value="'+s98Esc(d.seed)+'" inputmode="numeric" maxlength="10" placeholder="留空随机"></div>'+wrap(B('ignite','开始这段旅程','primary98')+back());
   note='如需自定义文明数、科研节奏、传承或星港剧本，可在游戏内「存档与备份 → 创造新世界」设置。';
@@ -13098,7 +13140,7 @@ function s98Click(k){
  if(s98View==='home'&&['music103yes','music103no'].includes(k)){envChoice103(k);return}
  if(s98View==='sound102'&&(k.startsWith('listen')||k.startsWith('playfx:'))){deskCmd102(k);return}
  titleFX102(k);
- if(/^s100preset[0-5]$/.test(k)){s100StarterApply(+k.slice(-1));return}
+ if(/^s100preset\d+$/.test(k)){s100StarterApply(Number(k.slice('s100preset'.length)));return}
  if(k==='back'){s98Back();return}
  if(k==='continue'&&(W||s98Seeded)){
   const a=s98Seeded;s98Close();if(!W){s98SetWorld(a);paused=false;hud()}s98Seeded=null;s98StartLoop();s98Focus($('tools')?.querySelector?.('[data-do="s98menu"]'));return
@@ -13111,7 +13153,7 @@ function s98Click(k){
   k='confirmNew'
  }
  if(k==='confirmNew'&&s98Draft&&!oldProtected){
-  const d=s98Draft;s105TitlePref(d);s98Close(false);createWorld(d.seed===''?newSeed():+d.seed,d.shape,7,d.rules,-1,1,d.size);s98Draft=null;s98Seeded=null;s98StartLoop();
+  const d=s98Draft;s98Close(false);createWorld(d.seed===''?newSeed():+d.seed,d.shape,7,d.rules,-1,1,d.size);s98Draft=null;s98Seeded=null;s98StartLoop();
   if(typeof Image!=='undefined')visitTown(true);
   sfx10Play('begin');openPage('s98arrival');s98Focus($('pageTitle'));return
  }
@@ -13334,7 +13376,7 @@ function annualMetric101(i,a){
  switch(i){
  case 0:return W.stats.spell;
  case 1:return grain101();
- case 2:return Math.max(0,...W.c.map(c=>c.know.length));
+ case 2:return topTech();
  case 3:return W.people.length;
  case 4:return a.visits;
  case 5:return W.towns.length;
@@ -13342,9 +13384,18 @@ function annualMetric101(i,a){
  default:return W.tide?.trips||0
  }
 }
+let farmGuide105=true;
+function firstGoal105(){
+ const a=W.annual101;
+ return year===1&&a?.i===1&&!a.done&&!W.origin?home103():null
+}
+function grainLesson105(t){
+ const step=t.s97City?'存入 12 粮，耗 1 木。':'先花 8 木立仓，再花 1 木存入 12 粮。';
+ return '<p>'+s97Text(t.name)+' · '+step+'本年谕旨与第一课可一并完成。</p><div class="wrap">'+act('s97City:'+t.id,t.s97City?'前往储粮':'立仓储粮','primary')+(t.b.some(b=>b.k===2)?act('farmGuide105','定位金圈农田'):'')+act('observe105','自由观察')+'</div>'
+}
 function firstFarm103(){
- if(!W||year!==1||W.origin===1||W.annual101?.mask&2)return null;
- const t=home103(),b=t?.b.find(b=>b.k===2);
+ if(!W)return null;
+ const t=firstGoal105(),b=t?.b.find(b=>b.k===2);
  return b?{t,b}:null
 }
 function fieldMark103(g){
@@ -13353,22 +13404,38 @@ function fieldMark103(g){
  const {b,t}=p,x=b.x*U,y=b.y*U;
  if(!visible(x,y,45))return;
  const [,w,dy]=buildingStyle(b,civ(t.c)),k=U/zoom,base=y+dy-w*.65;
- g.save();g.lineJoin='round';g.lineWidth=1.4*k;g.strokeStyle='#59391d';g.fillStyle='#ffe398';
+ g.save();g.lineJoin='round';g.fillStyle='#ffe398';
+ g.beginPath();g.ellipse(x,y,16,11,0,0,TAU);
+ g.lineWidth=4*k;g.strokeStyle='#59391d';g.stroke();g.lineWidth=2*k;g.strokeStyle='#ffe685';g.stroke();
+ g.lineWidth=1.4*k;g.strokeStyle='#59391d';
  g.beginPath();g.moveTo(x,base-.5*k);g.lineTo(x-4*k,base-6*k);g.lineTo(x,base-10*k);g.lineTo(x+4*k,base-6*k);g.closePath();g.fill();g.stroke();g.restore()
 }
 function home103(){
  const t=W.towns.filter(t=>t.pop.length&&civ(t.c)?.n);
  return t.find(t=>t.id===W.annual101?.home)||t.find(t=>t.wood>=9&&t.food-12>=s97CityFloor(t))||t.find(t=>t.wood>=8)||t[0]
 }
+function unfiled107(a){return a.saved.length+Number(a.done&&!a.taken)}
 function migrateLedger103(a){
- if(a&&a.v===1){a.filed=a.taken?1:0;a.carry=0;a.home=home103()?.id||0;a.v=2}
- return a
+ if(!a||a.v===3)return a;
+ // Both branches wrote v2. Only the carry layout excludes unfiled rewards.
+ if(a.balance===undefined)a.balance=W.mode===1?0:(a.carry||0)+8*unfiled107(a);
+ delete a.carry;
+ a.home??=home103()?.id||0;
+ a.filed??=Math.max(Number(a.taken),Math.ceil(a.balance/8)-unfiled107(a));
+ a.v=3;return a
 }
 function annualValid101(w){
  const a=w.annual101;if(a===undefined)return true;
  const n=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
- return a!==null&&typeof a==='object'&&!Array.isArray(a)&&((a.v===1&&Object.keys(a).length===9)||(a.v===2&&Object.keys(a).length===12&&n(a.home)&&n(a.filed,a.y)&&n(a.carry,8*a.filed)&&(!a.taken||a.filed>0)&&Array.isArray(a.saved)&&a.filed+a.saved.length+(a.taken?0:1)<=a.y))&&n(a.y,1+floor(w.tick/YEAR))&&a.y>0&&n(a.i,7)&&n(a.base)&&n(a.mask,15)&&n(a.visits)&&
-  typeof a.done==='boolean'&&typeof a.taken==='boolean'&&(!a.taken||a.done)&&Array.isArray(a.saved)&&a.saved.length<=12&&a.saved.every((r,k)=>Array.isArray(r)&&r.length===2&&n(r[0],a.y-1)&&r[0]>0&&n(r[1],7)&&(!k||a.saved[k-1][0]<r[0]))
+ if(!a||typeof a!=='object'||Array.isArray(a)||!n(a.y,1+floor(w.tick/YEAR))||!a.y||!n(a.i,7)||!n(a.base)||!n(a.mask,15)||!n(a.visits)||
+    typeof a.done!=='boolean'||typeof a.taken!=='boolean'||a.taken&&!a.done||!Array.isArray(a.saved)||a.saved.length>12||
+    !a.saved.every((r,k)=>Array.isArray(r)&&r.length===2&&n(r[0],a.y-1)&&r[0]>0&&n(r[1],7)&&(!k||a.saved[k-1][0]<r[0])))return false;
+ const keys=Object.keys(a).length;
+ if(a.v===1)return keys===9;
+ if(a.v===2&&keys===10)return n(a.balance,w.mode===1?0:8*(a.y-Number(!a.done)));
+ if(keys!==12||!n(a.home)||!n(a.filed,a.y)||a.taken&&!a.filed||a.filed+a.saved.length+Number(!a.taken)>a.y)return false;
+ if(a.v===2)return n(a.carry,8*a.filed);
+ return a.v===3&&n(a.balance,w.mode===1?0:8*(a.filed+unfiled107(a)))
 }
 function startYear101(prev){
  const open=W.towns.filter(t=>t.pop.length),possible=[0],living=live().length;
@@ -13382,9 +13449,9 @@ function startYear101(prev){
  const i=!prev&&year===1&&possible.includes(1)?1:possible[floor(hash01(W.seed^0xed1c,year)*possible.length)];
  if(prev)migrateLedger103(prev);
  const saved=prev?prev.saved.slice():[];
- let filed=prev?.filed||0,carry=prev?.carry||0;
- if(prev?.done&&!prev.taken){saved.push([prev.y,prev.i]);if(saved.length>12){saved.shift();filed++;if(W.mode!==1)carry+=8}}
- const a={v:2,y:year,i,base:0,mask:prev?.mask||0,visits:prev?.visits||0,done:false,taken:false,saved,filed,carry,home:prev?.home||home103()?.id||0};
+ let filed=prev?.filed||0;
+ if(prev?.done&&!prev.taken){saved.push([prev.y,prev.i]);if(saved.length>12){saved.shift();filed++}}
+ const a={v:3,balance:prev?.balance||0,y:year,i,base:0,mask:prev?.mask||0,visits:prev?.visits||0,done:false,taken:false,saved,filed,home:prev?.home||home103()?.id||0};
  if(!prev){
   if(W.towns.some(t=>t.s97City))a.mask|=1;
   if(grain101()>0)a.mask|=3;
@@ -13395,7 +13462,9 @@ function startYear101(prev){
 }
 function tally101(){
  let a=migrateLedger103(W.annual101);if(!a)a=startYear101();
- if(!a.done&&annualMetric101(a.i,a)-a.base>=annualList101[a.i][2])a.done=true;
+ if(!a.done&&annualMetric101(a.i,a)-a.base>=annualList101[a.i][2]){
+  a.done=true;if(W.mode!==1)a.balance+=8
+ }
  return a
 }
 function opportunity101(bit){
@@ -13404,6 +13473,7 @@ function opportunity101(bit){
  a.mask|=bit;if(mask!==15&&a.mask===15){log('仓廪已立，使者渡海。四项治世实务全部完成。',0,'伟业');sfx10Play('ok')}
  tally101()
 }
+function claimable107(a,filing){return Math.min(a.balance,filing?8:Infinity,Math.max(0,floor(150-W.power)))}
 function reward101(y){
  const a=tally101(); if(!Number.isSafeInteger(y)||y<0)return false;
  let label='';
@@ -13412,27 +13482,30 @@ function reward101(y){
   if(prior<0&&(y!==a.y||!a.done||a.taken))return false;
   const i=prior<0?a.i:a.saved[prior][1];
   if(prior<0)a.taken=true;else a.saved.splice(prior,1);
-  a.filed++;if(W.mode!==1)a.carry+=8;
+  a.filed++;
   label='第 '+y+' 年谕旨「'+annualList101[i][0]+'」已收录。';
  }
- const grant=W.mode===1?0:Math.min(a.carry,Math.max(0,Math.floor(150-W.power)));
- if(!y&&!grant){toast(a.carry?'神力已满，余额保留':'暂无待领神力');return false}
- a.carry-=grant;W.power+=grant;
- const detail=(grant?'神力 +'+grant+'。':'')+(a.carry?'尚存 '+a.carry+' 点待领。':'');
+ const grant=claimable107(a,y!==0);
+ if(!y&&!grant){toast(a.balance?'神力已满，余额保留':'暂无待领神力');return false}
+ a.balance-=grant;W.power+=grant;
+ const detail=(grant?'神力 +'+grant+'。':'')+(a.balance?'尚存 '+a.balance+' 点待领。':'');
  log(label+detail,0,'伟业');sfx10Play('reward',true);toast(label+detail);lastAutoTick=-1;autoSave();return true
 }
 
 function decreeBox101(){
  const a=tally101(),[name,job,need,cmd,go]=annualList101[a.i],m=a.done?need:clamp(annualMetric101(a.i,a)-a.base,0,need);
- const first=a.saved[0],give=W.mode===1?'记入史书':W.power>=150?'收录 · 8 点留在账上':'收录并领取';
+ const first=a.saved[0],town=firstGoal105(),amount=claimable107(a,true);
+ const give=amount?'收录并领取 '+amount+' 神力':'记入史书';
+ const task=town?act('s97City:'+town.id,s97Text(town.name)+' · 立仓储粮','gild'):act(cmd,go,'gild');
+ const balance=W.mode===1?'<p>造物模式只收录事迹。</p>':'<p>待领余额 '+a.balance+' 神力 · 已含所有未领谕旨奖励</p>'+
+  (!a.balance?'':amount?act('award101:0','领取余额（至上限）','primary'):'神力已满，可先收录，余额保留。');
  return '<section class="river101"><small>第 '+a.y+' 年　·　本年谕旨</small><h2>'+name+'</h2><div class="between"><span>'+job+'</span><b>'+m+' / '+need+'</b></div>'+bar(m/need*100)+
- '<div class="wrap">'+(a.taken?'<strong>已收录</strong>':a.done?act('award101:'+a.y,give,'primary'):act(cmd,go,'gild'))+act('practice101','治世四课')+'</div>'+
- (first?'<div class="past101">待收录 '+a.saved.length+' 份 · 超过 12 份自动合并入账<br>'+act('award101:'+first[0],'第 '+first[0]+' 年 · '+annualList101[first[1]][0]+' · '+give)+'</div>':'')+
- '<div class="past101"><b>谕旨账簿 · 已收录 '+a.filed+' 份</b>'+(W.mode===1?'<p>造物模式只收录事迹。</p>':'<p>已收录待领 '+a.carry+' 点神力。神力不足 150 时可领取，放不下的留在账上。</p>'+(a.carry?act('award101:0','领取账上余额'):'') )+'</div>'+
- (year===1&&a.i===1&&home103()?'<p>从 '+s97Text(home103().name)+' 的粮仓开始；也可以选择其他城镇。</p>'+act('s97City:'+home103().id,'查看首城粮仓'):'')+'</section>'
+ '<div class="wrap">'+(a.taken?'<strong>已收录</strong>':a.done?act('award101:'+a.y,give,'primary'):task)+act('practice101','治世四课')+'</div>'+
+ (first?'<div class="past101">待收录 '+a.saved.length+' 份 · 超过 12 份自动收录，不影响余额<br>'+act('award101:'+first[0],'第 '+first[0]+' 年 · '+annualList101[first[1]][0]+' · '+give)+'</div>':'')+
+ '<div class="past101"><b>谕旨账簿 · 已收录 '+a.filed+' 份</b>'+balance+'</div></section>'
 }
 function practice101(){
- const a=tally101(),towns=W.towns.filter(t=>t.pop.length),first=year===1?home103():null,woods=first&&!first.s97City?first:towns.filter(t=>!t.s97City).sort((a,b)=>b.wood-a.wood)[0],pantry=first?.s97City?first:towns.filter(t=>t.s97City).sort((a,b)=>Number(s97CityOrder(b,'in').ok)-Number(s97CityOrder(a,'in').ok))[0];
+ const a=tally101(),towns=W.towns.filter(t=>t.pop.length),first=firstGoal105(),woods=first||towns.filter(t=>!t.s97City).sort((a,b)=>b.wood-a.wood)[0],pantry=first||towns.filter(t=>t.s97City).sort((a,b)=>Number(s97CityOrder(b,'in').ok)-Number(s97CityOrder(a,'in').ok))[0];
  const pair=W.rel.find(q=>civ(q.a)?.n&&civ(q.b)?.n&&q.state!==-1&&!forbid(q,0));
  const tasks=[
  ['立仓','在城务台花 8 木建常平仓，最多封存 48 粮。',woods||pantry],
