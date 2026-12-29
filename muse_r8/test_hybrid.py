@@ -6,7 +6,9 @@ from pathlib import Path
 
 from muse_r8.hybrid import Evidence, Hybrid, Thresholds, decide
 from muse_r8.prototypes import Prototypes, TEXTS, lexical_encoder
-from muse_r8.semantic import ACTIONS
+from muse_r8.semantic import ACTIONS, EXAMPLES, normalize
+from muse_r8.benchmark import load, metrics
+from muse_r8.evaluate import CASES
 
 
 class HybridTests(unittest.TestCase):
@@ -78,3 +80,17 @@ class HybridTests(unittest.TestCase):
             self.assertEqual(decide(case, t).reason, 'r8_conflict')
         with self.assertRaises(ValueError):
             Thresholds(margin=math.nan)
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_separation(self):
+        seen = {normalize(t) for g in (TEXTS, EXAMPLES) for row in g.values() for t in row}
+        seen.update(normalize(t) for _, _, t in CASES)
+        for name in ('tune', 'validation'):
+            for _, _, text in load(name):
+                self.assertNotIn(normalize(text), seen, text)
+                seen.add(normalize(text))
+
+    def test_wrong_action_is_false_trigger(self):
+        stats = metrics([('store', False, ''), ('ignore', False, '')], ['forget', 'clarify'])
+        self.assertEqual((stats['hits'], stats['fp'], stats['rejected']), (0, 1, 1))
