@@ -1,0 +1,53 @@
+name: Ubuntu
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ubuntu:
+    name: Ubuntu 系统信息与常用软件示例
+    runs-on: ubuntu-latest
+    steps:
+      - name: 打印系统信息（CPU / 内存 / 磁盘）
+        run: |
+          mkdir -p output
+          {
+            echo "===== 系统 ====="
+            uname -a
+            cat /etc/os-release
+            echo
+            echo "===== CPU ====="
+            echo "逻辑 CPU 数: $(nproc)"
+            lscpu
+            echo
+            echo "===== 内存 ====="
+            free -h
+            echo
+            echo "===== 磁盘 ====="
+            df -h
+          } | tee output/system-info.txt
+
+      - name: 安装常用软件示例（htop / tree / jq / curl）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y htop tree jq curl
+          echo "----- 已安装版本 -----"
+          htop --version
+          tree --version
+          jq --version
+          curl --version | head -n 1
+          {
+            echo
+            echo "===== 常用软件版本 ====="
+            htop --version
+            tree --version
+            jq --version
+            curl --version | head -n 1
+          } >> output/system-info.txt
+
+      - name: 上传产物（系统信息）
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-system-info
+          path: output/system-info.txt
+          if-no-files-found: error
